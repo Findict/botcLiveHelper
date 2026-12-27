@@ -1,7 +1,6 @@
-// Original card art in the inked, two-tone style of the character tokens.
-// Shapes are layered in order: `ink` is the coloured mass, `paper` is cut out
-// of it, and `edge` is ink with a paper outline, for overlapping parts.
-// InkDefs.vue adds the rough edges, mottling, border and shadow.
+// Drawings made of solid shapes, layered in order: `ink` is pressed into the
+// leather, `paper` is cut back out of it, and `edge` is ink with a cut outline,
+// for overlapping parts. icons.js has the drawings made of strokes.
 const ink = (d, transform) => ({ kind: 'ink', d, transform })
 const paper = (d, transform) => ({ kind: 'paper', d, transform })
 const edge = (d, transform) => ({ kind: 'edge', d, transform })
@@ -37,25 +36,7 @@ const vein = 'M-1-3C-3-7-5-11-7-15.500C-6-10-4-6-1-3Z'
 const leafAt = (x, y, angle, size = 1) =>
   place(`translate(${x} ${y}) rotate(${angle}) scale(${size})`, [ink(leaf), paper(vein)])
 
-export const drawings = {
-  horns: [
-    ...both(
-      ink('M37 38C22 38 11 28 14 10C19 19 28 23 40 24Z'),
-      paper('M16.5 19C20 28 28 33 36 33.500C28 29.5 21 27 16.5 19Z'),
-      ink('M33 44C27 42 24 38 23 34C28 36 32 36 35 37Z'),
-    ),
-    ink('M50 23C63 20 71 29 71 40C71 55 62 67 50 79C38 67 29 55 29 40C29 29 37 20 50 23Z'),
-    ...both(
-      paper('M46 26.500C40 26 35 29 33 34C38 30.5 42 30.5 46 26.500Z'),
-      paper('M32.5 38C38 34 45 38 48.5 45C44 41.5 38 39.5 32.5 38Z'),
-      paper('M34 43C39 42 45 45 47.5 51C41 53 35 50 34 43Z'),
-      ink(circle(41, 47.5, 1.8)),
-      paper('M33 53C36 60 41 66 47 71C40 68 33 61 33 53Z'),
-    ),
-    paper('M50 27C52.5 31 53 35 50 40C47 35 47.5 31 50 27ZM50 49L52.5 55.500Q50 57.5 47.5 55.500Z'),
-    paper('M38 57C45 61.5 55 61.5 62 57C60 66 55 69 50 69C45 69 40 66 38 57Z'),
-    ink('M41 63L44 60.700L46.5 65L50 61.300L53.5 65L56 60.700L59 63C55 67.5 45 67.5 41 63Z'),
-  ],
+const shapes = {
   masks: [
     ink('M20 58C24 72 36 72 45 67C54 62 62 66 68 78C58 72 52 72 45 75C32 80 19 74 20 58Z'),
     paper('M23 65C28 73.5 38 72.5 46 69C38 76 27 76 23 65Z'),
@@ -63,17 +44,6 @@ export const drawings = {
     ...place('translate(66 38) rotate(13)', face),
     ...place('translate(35 49) rotate(-13)', face),
   ],
-  eyes: both(
-    ink('M9 34C15 17 38 13 48 29C37 24 23 25 9 34Z'),
-    paper('M16 27C23 20 35 18.5 43 24C34 21.5 24 22.5 16 27Z'),
-    ink('M15 55C16 62 14 67 10 73C19 70 23 64 23 57ZM28 58C30 65 29 70 32 78C36 70 37 64 36 57Z'),
-    paper('M18 60C18 64 17 67 15 69.500C19 67 20.5 63 20.5 60ZM31 62C32 66 31.5 69 32.5 73C34 69 34 65 33.5 62Z'),
-    ink('M5 49C15 33 37 31 49 49C40 64 17 66 5 49Z'),
-    paper('M12 49C20 39.5 34 39 43 49.500C35 59 20 59.5 12 49Z'),
-    ink(circle(28, 49, 8.5)),
-    paper('M22.5 48C23 44 27 42 31 43C28 44.5 25 46 22.5 48Z'),
-    paper(circle(29, 50, 2)),
-  ),
   token: [
     ...both(...leafAt(25, 66, -50, 0.95), ...leafAt(35, 74, -75, 0.95), ...leafAt(20, 55, -22, 0.8)),
     edge(circle(50, 43, 29)),
@@ -136,3 +106,9 @@ export const drawings = {
     ink(star(50, 12, 6)),
   ],
 }
+
+// As SVG for a mask: white is pressed in, black is not
+const markup = ({ kind, d, transform = '' }) =>
+  (kind === 'edge' ? `<path d="${d}" transform="${transform}" stroke="#000" stroke-width="1.8"/>` : '') +
+  `<path d="${d}" transform="${transform}" fill="${kind === 'paper' ? '#000' : '#fff'}" fill-rule="evenodd"/>`
+export const drawings = Object.fromEntries(Object.entries(shapes).map(([name, list]) => [name, list.map(markup).join('')]))

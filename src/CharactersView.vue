@@ -1,8 +1,11 @@
 <script setup>
 import { computed, ref } from 'vue'
+import { artUrl } from './cardArt'
 import CharacterName from './CharacterName.vue'
+import CurvedName from './CurvedName.vue'
 import FullScreen from './FullScreen.vue'
 import ScriptImport from './ScriptImport.vue'
+import { keepImage, keptUrl } from './keptImages'
 import { genericArt, loadRoles, officialScripts } from './official'
 import { savedScripts, saveFailed, selectedId } from './savedScripts'
 import { resolveScript } from './scripts'
@@ -11,6 +14,11 @@ const roles = ref(null)
 const failed = ref(false)
 const adding = ref(false)
 const character = ref(null)
+
+// The leather and frame behind a character, from memory
+const cardStyle = computed(() =>
+  Object.fromEntries(['leather', 'frame'].map((name) => [`--${name}-image`, `url('${keptUrl(artUrl(name))}')`])),
+)
 
 const script = computed(
   () => [...officialScripts, ...savedScripts.value].find((s) => s.id === selectedId.value) ?? officialScripts[0],
@@ -84,7 +92,7 @@ function useGenericArt(event, team) {
         <h2>{{ team.plural }}</h2>
         <div class="tokens">
           <button v-for="c in team.characters" :key="`${script.id}-${c.id}`" @click="character = c">
-            <img :src="c.art" alt="" loading="lazy" @error="useGenericArt($event, c.team)" />
+            <img :src="c.art" alt="" loading="lazy" @load="keepImage($event.target.src)" @error="useGenericArt($event, c.team)" />
             <CharacterName :name="c.name" />
           </button>
         </div>
@@ -92,10 +100,15 @@ function useGenericArt(event, team) {
     </template>
   </main>
 
-  <FullScreen v-if="character" :class="[character.team.id, { long: character.ability.length > 130 }]" @close="character = null">
-    <img :src="character.art" alt="" @error="useGenericArt($event, character.team)" />
-    <h2>{{ character.team.name }}</h2>
-    <h1><small v-if="!character.team.storyteller">You are the</small> <CharacterName :name="character.name" /></h1>
+  <FullScreen
+    v-if="character"
+    :class="['character', character.team.id, { long: character.ability.length > 130, 'own-art': character.ownArt }]"
+    :style="cardStyle"
+    @close="character = null"
+  >
+    <img decoding="sync" :src="keptUrl(character.art)" alt="" @error="useGenericArt($event, character.team)" />
+    <h1><CurvedName :name="character.name" /></h1>
     <p>{{ character.ability }}</p>
+    <h2>{{ character.team.name }}</h2>
   </FullScreen>
 </template>

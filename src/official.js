@@ -9,8 +9,8 @@ export const teams = [
   { id: 'minion', name: 'Minion', plural: 'Minions', art: '_e' },
   { id: 'demon', name: 'Demon', plural: 'Demons', art: '_e' },
   { id: 'traveller', name: 'Traveller', plural: 'Travellers', art: '' },
-  { id: 'fabled', name: 'Fabled', plural: 'Fabled', art: '', storyteller: true },
-  { id: 'loric', name: 'Loric', plural: 'Loric', art: '', storyteller: true },
+  { id: 'fabled', name: 'Fabled', plural: 'Fabled', art: '' },
+  { id: 'loric', name: 'Loric', plural: 'Loric', art: '' },
 ]
 
 export const officialScripts = [

@@ -1,6 +1,6 @@
 :root {
   color-scheme: dark;
-  --bg: #14101a;
+  --bg: #0e0e10;
   --surface: #241d2e;
   --text: #f3ecdf;
   --accent: #cdb27a;
@@ -34,9 +34,10 @@ h1 { margin: 20px 0 0; font-size: 1.7rem; overflow-wrap: anywhere; }
 h2 { margin: 24px 0 10px; font-size: 1.1rem; color: var(--accent); }
 
 button {
+  position: relative;
   min-height: 56px;
   padding: 10px 14px;
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
   border-radius: 10px;
   background: var(--surface);
   color: inherit;
@@ -44,6 +45,16 @@ button {
   cursor: pointer;
   touch-action: manipulation;
 }
+/* Second, inner line */
+button:not(.deck *, .close, .delete)::after {
+  content: '';
+  position: absolute;
+  inset: 3px;
+  border: 1px solid color-mix(in srgb, var(--accent) 32%, transparent);
+  border-radius: 6px;
+  pointer-events: none;
+}
+nav button[aria-pressed='true']::after { border-color: rgb(0 0 0 / 0.4); }
 button:active { background: color-mix(in srgb, var(--accent) 25%, var(--surface)); }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
@@ -75,7 +86,7 @@ nav button[aria-pressed='true'] {
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
   gap: 14px;
 }
-.deck button { padding: 0; border: 0; border-radius: 8px; background: none; }
+.deck button { padding: 0; border: 0; border-radius: 5% / 3.125%; background: none; }
 .deck button:active { transform: scale(0.97); }
 
 .info-card {
@@ -85,22 +96,11 @@ nav button[aria-pressed='true'] {
   aspect-ratio: 5 / 8;
   container-type: inline-size;
   overflow: hidden;
-  border-radius: 8px;
-  color: #fbf1dc;
-  background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='480' viewBox='0 0 300 480' preserveAspectRatio='none'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .03' numOctaves='5'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 1.6 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='300' height='480' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E") center / 100% 100%,
-    radial-gradient(ellipse at 50% 38%, var(--light), var(--mid) 60%, var(--dark));
-  box-shadow: inset 0 0 6cqw rgb(0 0 0 / 0.35), 0 3px 10px rgb(0 0 0 / 0.5);
+  border-radius: 5% / 3.125%; /* matches the frame in the image */
+  color: #f3e6cb;
+  box-shadow: 0 3px 10px rgb(0 0 0 / 0.5);
 }
-.info-card.orange { --light: #c98543; --mid: #a65f28; --dark: #6f3814; }
-.info-card.purple { --light: #93709f; --mid: #6f4b80; --dark: #432a52; }
-.info-card.blue { --light: #4f8db4; --mid: #2f668f; --dark: #1a3d5e; }
-.info-card.red { --light: #a84640; --mid: #842b2b; --dark: #521518; }
-
-.info-card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.info-card .frame { stroke: #ecd09a; stroke-width: 0.7; opacity: 0.75; }
-.info-card .paper { fill: #f7ecd8; }
-.info-card .edge { stroke: #f7ecd8; stroke-width: 1.8; paint-order: stroke; }
+.info-card img { position: absolute; inset: 0; width: 100%; height: 100%; }
 .info-card .words {
   position: absolute;
   inset: 50% 9cqw 10cqw;
@@ -110,11 +110,10 @@ nav button[aria-pressed='true'] {
   text-align: center;
   text-transform: uppercase;
   white-space: pre;
-  text-shadow: 0 0.4cqw 1.2cqw rgb(0 0 0 / 0.7);
 }
 .info-card strong { font-size: 12cqw; font-weight: 700; }
 .info-card .number { font-size: 24cqw; line-height: 1; }
-dialog .info-card { width: min(100vw - 48px, (100dvh - 120px) * 0.625); border-radius: 16px; }
+dialog .info-card { width: min(100vw - 48px, (100dvh - 120px) * 0.625); }
 
 .scripts {
   margin-top: 4px;
@@ -201,6 +200,7 @@ dialog {
   max-width: none;
   max-height: none;
   padding: 24px;
+  overflow-x: hidden;
   border: 0;
   background: var(--bg);
   color: var(--text);
@@ -208,18 +208,67 @@ dialog {
   cursor: pointer;
 }
 dialog[open] { display: flex; flex-direction: column; align-items: center; }
-dialog .content { margin: auto; max-width: 900px; }
-dialog img { width: min(70vw, 30vh); aspect-ratio: 1; object-fit: contain; }
-dialog h1 small { display: block; font-size: 1.2rem; font-weight: normal; }
-dialog h1 { margin: 0 0 14px; font-size: clamp(1.8rem, 10vw, 5rem); line-height: 1.1; }
-dialog h2 { margin: 0 0 8px; }
+dialog .content { margin: auto; }
+
+/* Character screens: a leather card in the team's colour, with a frame that fits any height */
+dialog.character { padding: 12px; }
+dialog.character .content {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 620px;
+  --frame: 90px;
+  padding: calc(var(--frame) * 0.38) calc(var(--frame) * 0.36) calc(var(--frame) * 0.72);
+  overflow: hidden;
+  border-radius: calc(var(--frame) * 0.14);
+  background: var(--leather-image) center / cover, color-mix(in srgb, var(--accent) 34%, #14101a);
+  background-blend-mode: soft-light;
+}
+dialog.character .content::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border: 1px solid transparent;
+  border-image: var(--frame-image) 360 / var(--frame);
+  pointer-events: none;
+}
+dialog.character .content > * { position: relative; }
+
+@media (prefers-reduced-motion: no-preference) {
+  dialog .content { animation: turn-over 0.38s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  dialog .close { animation: appear 0.3s 0.25s backwards; }
+}
+@keyframes turn-over {
+  from { opacity: 0; transform: perspective(2000px) rotateY(-80deg) scale(0.75); }
+  40% { opacity: 1; }
+  to { transform: perspective(2000px) rotateY(0) scale(1); }
+}
+@keyframes appear { from { opacity: 0; } }
+dialog.character { --art: min(70vw, 30vh); }
+dialog.character img { width: var(--art); aspect-ratio: 1; object-fit: contain; }
+/* Pulled up into the empty space that official art has at the bottom */
+dialog h1 { margin: calc(var(--art) * -0.106) 0 10px; }
+dialog.own-art h1 { margin-top: 0; }
+.curved-name { display: block; width: 100%; overflow: visible; fill: currentcolor; font: bold 1px Georgia, serif; }
+/* The team, in the corner the frame leaves empty for it */
+dialog.character .content h2 {
+  position: absolute;
+  right: calc(var(--frame) * 0.4);
+  bottom: calc(var(--frame) * 0.32);
+  margin: 0;
+  color: color-mix(in srgb, var(--accent) 60%, #fff);
+  font-size: 1rem;
+  line-height: 1;
+}
 dialog p { margin: 0 auto; max-width: 32em; font-size: 1.3rem; }
 dialog .close { margin-top: 8px; border-color: transparent; background: none; font-size: 0.9rem; opacity: 0.75; }
 dialog .close:focus-visible { outline: none; }
-dialog .character-name { font-size: min(1em, min(100vw - 48px, 900px) / (var(--longest) * 0.68)); }
 dialog.long p { font-size: 1.05rem; }
-dialog.long img { width: min(60vw, 24vh); }
+dialog.character.long { --art: min(60vw, 24vh); }
+@media (max-height: 700px) {
+  dialog.character .content { --frame: 64px; }
+}
 @media (max-height: 640px) {
   dialog p, dialog.long p { font-size: 1.05rem; }
-  dialog .content > img, dialog.long img { width: min(60vw, 24vh); }
+  dialog.character { --art: min(60vw, 24vh); }
 }

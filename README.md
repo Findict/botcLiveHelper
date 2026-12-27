@@ -15,7 +15,7 @@ npm run dev
 
 Use `npm run dev -- --host` to open it from a phone on the same network.
 
-Edit `src/cards.js` to change the cards.
+Edit `src/cards.js` to change the cards. Their art is drawn in `art/` and saved as images in `src/art/`, so phones do not have to draw it. After changing a drawing, colour or frame, run `npm run art`.
 
 ## Official art and text
 

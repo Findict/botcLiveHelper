@@ -1,18 +1,19 @@
 // Cards the Storyteller can hold up to a player, styled after the box set.
-// `*word*` is printed larger and `\n` starts a new line. Colours are in style.css, drawings in drawings.js.
+// `*word*` is printed larger and `\n` starts a new line. Colours and drawings are in the art folder:
+// run `npm run art` after using a new combination of the two.
 export const cards = [
-  { text: 'This is\nyour\n*Demon*', colour: 'red', drawing: 'horns' },
-  { text: 'These are\nyour\n*Demons*', colour: 'red', drawing: 'horns' },
+  { text: 'This is\nyour\n*Demon*', colour: 'red', drawing: 'blood' },
+  { text: 'These are\nyour\n*Demons*', colour: 'red', drawing: 'blood' },
   { text: 'These are\nyour\n*Minions*', colour: 'red', drawing: 'masks' },
-  { text: 'These\ncharacters\nare *not*\n*in play*', colour: 'blue', drawing: 'eyes' },
+  { text: 'These\ncharacters\nare *not*\n*in play*', colour: 'blue', drawing: 'narrowed' },
   { text: '*You*\nare', colour: 'purple', drawing: 'token' },
-  { text: 'This\n*player*\nis', colour: 'purple', drawing: 'token' },
-  { text: 'This\n*character*\nselected you', colour: 'purple', drawing: 'token' },
+  { text: 'This\n*player*\nis', colour: 'purple', drawing: 'eye' },
+  { text: 'This\n*character*\nselected you', colour: 'purple', drawing: 'claw' },
   { text: 'You are\n*good*', colour: 'blue', drawing: 'sun' },
   { text: 'You are\n*evil*', colour: 'red', drawing: 'moon' },
   { text: 'Do you want\nto use your\n*ability?*', colour: 'orange', drawing: 'spark' },
-  { text: 'Did you\n*nominate*\ntoday?', colour: 'orange', drawing: 'hand' },
-  { text: 'Did you\n*vote*\ntoday?', colour: 'orange', drawing: 'hand' },
+  { text: 'Did you\n*nominate*\ntoday?', colour: 'orange', drawing: 'bell' },
+  { text: 'Did you\n*vote*\ntoday?', colour: 'orange', drawing: 'flower' },
 ]
 
 // Cards with a number to choose: "Select N ..."

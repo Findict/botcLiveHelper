@@ -76,6 +76,7 @@ export function resolveScript(script, roles) {
         ability: entry.ability,
         team,
         art: entry.image || official?.art || genericArt(team),
+        ownArt: Boolean(entry.image),
       }
     })
   }

@@ -2,7 +2,6 @@
 import { ref } from 'vue'
 import CharactersView from './CharactersView.vue'
 import FullScreen from './FullScreen.vue'
-import InkDefs from './InkDefs.vue'
 import InfoCard from './InfoCard.vue'
 import { cards, plainText, selectCard, selectCards, selectCounts } from './cards'
 import { communityLogo } from './official'
@@ -12,7 +11,6 @@ const card = ref(null)
 </script>
 
 <template>
-  <InkDefs />
   <nav>
     <button v-for="name in ['Cards', 'Characters']" :key="name" :aria-pressed="tab === name" @click="tab = name">
       {{ name }}
@@ -54,6 +52,6 @@ const card = ref(null)
   </footer>
 
   <FullScreen v-if="card" @close="card = null">
-    <InfoCard :card="card" />
+    <InfoCard :card="card" sync />
   </FullScreen>
 </template>
