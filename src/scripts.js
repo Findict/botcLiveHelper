@@ -12,9 +12,14 @@ const imageUrl = (value) => {
 // Older tools write IDs such as "fortune_teller" or "pit-hag"
 const normaliseId = (id) => text(id).toLowerCase().replace(/[^a-z0-9]/g, '')
 
-// Turns script JSON into { name, author, logo, entries }, or throws an Error
-// with a message for the user. An entry is { id } for an official character,
-// or { id, name, team, ability, image } for homebrew.
+const idList = (value) => (Array.isArray(value) ? value.map(normaliseId).filter(Boolean) : [])
+const nights = ['firstNight', 'otherNight']
+
+// Turns script JSON into { name, author, logo, firstNight, otherNight, entries },
+// or throws an Error with a message for the user. The nights are lists of IDs, and
+// empty unless the script has its own order. An entry is { id } for an official
+// character. Homebrew also has { name, team, ability, image }, and for each night
+// it wakes on a position and a reminder, such as firstNight and firstNightReminder.
 export function parseScript(json, fallbackName = 'Custom script') {
   let data
   try {
@@ -35,17 +40,74 @@ export function parseScript(json, fallbackName = 'Custom script') {
         entry.ability = text(item.ability)
         entry.team = text(item.team).toLowerCase()
         entry.image = imageUrl(item.image)
+        for (const night of nights) {
+          if (Number.isFinite(item[night])) entry[night] = item[night]
+          entry[`${night}Reminder`] = text(item[`${night}Reminder`])
+        }
       }
       return entry
     })
     .filter((entry) => entry.id || entry.name)
   if (!entries.length) throw new Error('This script has no characters.')
 
-  return { name: text(meta.name) || fallbackName, author: text(meta.author), logo: imageUrl(meta.logo), entries }
+  return {
+    name: text(meta.name) || fallbackName,
+    author: text(meta.author),
+    logo: imageUrl(meta.logo),
+    firstNight: idList(meta.firstNight),
+    otherNight: idList(meta.otherNight),
+    entries,
+  }
 }
 
-// Groups a script's characters by team. `unknown` lists what could not be shown.
-export function resolveScript(script, roles) {
+// Steps of the night that belong to no single character
+const steps = {
+  dusk: { name: 'Dusk', reminder: 'Everyone closes their eyes.' },
+  minioninfo: {
+    name: 'Minion info',
+    team: teams.find((t) => t.id === 'minion'),
+    reminder:
+      'With 7 or more players: wake all Minions. Show *THIS IS YOUR DEMON* and point to the Demon. If there are several Minions, let them see each other.',
+  },
+  demoninfo: {
+    name: 'Demon info',
+    team: teams.find((t) => t.id === 'demon'),
+    reminder:
+      'With 7 or more players: wake the Demon. Show *THESE ARE YOUR MINIONS* and point to all Minions. Show *THESE CHARACTERS ARE NOT IN PLAY* and 3 good characters that are not in play.',
+  },
+  dawn: { name: 'Dawn', reminder: 'Wait a moment, then everyone opens their eyes.' },
+}
+
+// The steps of `night` ('firstNight' or 'otherNight') for a script's characters
+function nightOrder(night, script, characters, nightSheet) {
+  const official = nightSheet[night]
+  const own = script[night] ?? []
+
+  const waking = characters.flatMap((c) => {
+    const inOfficial = official.indexOf(c.id)
+    // Homebrew positions count along the official sheet, starting at 1
+    const position = inOfficial >= 0 ? inOfficial : c[night] > 0 ? c[night] - 0.5 : -1
+    if (position < 0 && !own.includes(c.id)) return []
+    return [{ id: c.id, name: c.name, team: c.team, art: c.art, reminder: c[`${night}Reminder`], position, character: c }]
+  })
+  const general = Object.entries(steps)
+    .filter(([id]) => official.includes(id))
+    .map(([id, step]) => ({ id, ...step, art: step.team && genericArt(step.team), position: official.indexOf(id) }))
+
+  const order = [...general, ...waking].sort((a, b) => a.position - b.position)
+  if (!own.length) return order
+
+  // The script's own order, then whatever it left out, just before dawn
+  const listed = own.flatMap((id) => order.find((step) => step.id === id) ?? [])
+  const rest = order.filter((step) => !listed.includes(step))
+  const dawn = listed.findIndex((step) => step.id === 'dawn')
+  listed.splice(dawn < 0 ? listed.length : dawn, 0, ...rest)
+  return listed
+}
+
+// Groups a script's characters by team, and lists who wakes in `nights`.
+// `unknown` lists what could not be shown.
+export function resolveScript(script, { roles, nightSheet }) {
   const unknown = []
   let characters
 
@@ -71,18 +133,23 @@ export function resolveScript(script, roles) {
         return []
       }
       return {
+        ...entry,
         id: key,
-        name: entry.name,
-        ability: entry.ability,
+        homebrew: !official,
         team,
         art: entry.image || official?.art || genericArt(team),
         ownArt: Boolean(entry.image),
+        firstNightReminder: entry.firstNightReminder || official?.firstNightReminder,
+        otherNightReminder: entry.otherNightReminder || official?.otherNightReminder,
       }
     })
   }
 
   return {
     unknown,
+    // Saved before the app kept wake times, so homebrew is missing from the nights
+    outdated: !script.edition && !script.firstNight && characters.some((c) => c.homebrew),
+    nights: Object.fromEntries(nights.map((night) => [night, nightOrder(night, script, characters, nightSheet)])),
     teams: teams
       .map((team) => ({ ...team, characters: characters.filter((c) => c.team.id === team.id) }))
       .filter((team) => team.characters.length),

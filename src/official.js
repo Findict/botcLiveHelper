@@ -20,16 +20,30 @@ export const officialScripts = [
 ].map((script) => ({ ...script, edition: script.id, logo: `${base}/editions/${script.id}/logo.webp` }))
 
 export const genericArt = (team) => `${base}/characters/generic/${team.id}.webp`
+// For homebrew art, which can be missing or offline
+export function useGenericArt(event, team) {
+  const fallback = genericArt(team)
+  if (event.target.src !== fallback) event.target.src = fallback
+}
 export const communityLogo = `${base}/community/ccc-parchment.png`
 
-// Every official character: [{ id, name, ability, edition, team, art }]
-export async function loadRoles() {
-  const response = await fetch(`${base}/data/roles.json`)
-  if (!response.ok) throw new Error(`Could not load characters (${response.status})`)
-  const roles = await response.json()
+async function loadData(name) {
+  const response = await fetch(`${base}/data/${name}.json`)
+  if (!response.ok) throw new Error(`Could not load ${name} (${response.status})`)
+  return response.json()
+}
 
-  return roles.flatMap(({ id, name, ability, edition, team: teamId }) => {
-    const team = teams.find((t) => t.id === teamId)
-    return team ? [{ id, name, ability, edition, team, art: `${base}/characters/${edition}/${id}${team.art}.webp` }] : []
+// `roles` has every official character:
+// [{ id, name, ability, edition, team, art, firstNightReminder, otherNightReminder }]
+// `nightSheet` has the order they wake in: { firstNight: [id], otherNight: [id] }
+export async function loadOfficial() {
+  const [data, nightSheet] = await Promise.all([loadData('roles'), loadData('nightsheet')])
+  const roles = data.flatMap((role) => {
+    const team = teams.find((t) => t.id === role.team)
+    if (!team) return []
+    const { id, name, ability, edition, firstNightReminder, otherNightReminder } = role
+    const art = `${base}/characters/${edition}/${id}${team.art}.webp`
+    return [{ id, name, ability, edition, team, art, firstNightReminder, otherNightReminder }]
   })
+  return { roles, nightSheet }
 }

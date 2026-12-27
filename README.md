@@ -3,7 +3,8 @@
 A small Vue app for running Blood on the Clocktower in person.
 
 - **Cards**: press a button to show a full-screen message to a player.
-- **Characters**: press any Trouble Brewing, Bad Moon Rising or Sects & Violets character to show its player their ability.
+- **Characters**: press any character on the chosen script to show its player their ability.
+- **Night order**: who wakes when on the first night and the other nights, with the official Storyteller reminders. Hide characters that are not in play to shorten the list, and press one to see its card.
 - **Custom scripts**: add a script from its official JSON, as a file or pasted text. Homebrew characters in the JSON work too. Scripts are kept in the browser on that device.
 
 ## Run

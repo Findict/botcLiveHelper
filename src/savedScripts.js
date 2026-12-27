@@ -11,6 +11,10 @@ const read = (key, fallback) => {
 // Scripts the user added and the one on screen, kept in this browser
 export const savedScripts = ref(read('scripts', []))
 export const selectedId = ref(read('selectedScript', 'tb'))
+// Night order steps the Storyteller hid, as { script ID: [step ID] }, and whether
+// the list leaves them out. Kept so that a reload mid-game does not lose them.
+export const hiddenSteps = ref(read('hiddenSteps', {}))
+export const compactNight = ref(read('compactNight', false))
 // True when the browser refused to store the scripts, for example when full
 export const saveFailed = ref(false)
 
@@ -24,3 +28,5 @@ const store = (key, value) => {
 }
 watch(savedScripts, (scripts) => (saveFailed.value = !store('scripts', scripts)))
 watch(selectedId, (id) => store('selectedScript', id))
+watch(hiddenSteps, (steps) => store('hiddenSteps', steps))
+watch(compactNight, (compact) => store('compactNight', compact))
