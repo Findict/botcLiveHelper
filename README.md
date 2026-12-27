@@ -4,6 +4,7 @@ A small Vue app for running Blood on the Clocktower in person.
 
 - **Cards**: press a button to show a full-screen message to a player.
 - **Characters**: press any Trouble Brewing, Bad Moon Rising or Sects & Violets character to show its player their ability.
+- **Custom scripts**: add a script from its official JSON, as a file or pasted text. Homebrew characters in the JSON work too. Scripts are kept in the browser on that device.
 
 ## Run
 

@@ -25,9 +25,12 @@ body {
 .outsider { --accent: #6fd0c4; }
 .minion { --accent: #f09a6c; }
 .demon { --accent: #f2747a; }
+.traveller { --accent: #c79af0; }
+.fabled { --accent: #e8cf6a; }
+.loric { --accent: #8fd07c; }
 
 h1, h2 { font-family: Georgia, serif; }
-h1 { margin: 20px 0 0; font-size: 1.7rem; }
+h1 { margin: 20px 0 0; font-size: 1.7rem; overflow-wrap: anywhere; }
 h2 { margin: 24px 0 10px; font-size: 1.1rem; color: var(--accent); }
 
 button {
@@ -114,6 +117,7 @@ nav button[aria-pressed='true'] {
 dialog .info-card { width: min(100vw - 48px, (100dvh - 120px) * 0.625); border-radius: 16px; }
 
 .scripts {
+  margin-top: 4px;
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 12px;
@@ -121,6 +125,49 @@ dialog .info-card { width: min(100vw - 48px, (100dvh - 120px) * 0.625); border-r
 .scripts button { padding: 6px; background: #e9dfc8; opacity: 0.55; }
 .scripts button[aria-pressed='true'] { opacity: 1; outline: 3px solid var(--accent); outline-offset: 2px; }
 .scripts img { display: block; width: 100%; height: 72px; object-fit: contain; }
+
+.custom-scripts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.custom-scripts button { flex: 1 1 140px; overflow-wrap: anywhere; }
+.custom-scripts button[aria-pressed='true'] { outline: 3px solid var(--accent); }
+.custom-scripts .add { border-style: dashed; background: none; }
+
+.import {
+  margin-top: 16px;
+  padding: 0 16px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 10px;
+}
+.import label { display: block; margin-top: 14px; }
+.import .file {
+  display: grid;
+  place-items: center;
+  min-height: 56px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 600;
+  cursor: pointer;
+}
+.import .file input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.import .file:focus-within { outline: 3px solid var(--text); outline-offset: 2px; }
+.import textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  font: 16px/1.4 ui-monospace, monospace;
+}
+.import .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+button:disabled { opacity: 0.45; cursor: default; }
+.error { color: #ffa9a0; }
+
+main .logo { display: block; max-width: 100%; height: 110px; margin: 20px auto 0; object-fit: contain; }
+.author { margin: 0; opacity: 0.8; }
+.remove { width: 100%; margin-top: 32px; background: none; }
 
 .tokens {
   display: grid;

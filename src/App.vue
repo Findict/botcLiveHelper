@@ -1,28 +1,14 @@
 <script setup>
 import { ref } from 'vue'
+import CharactersView from './CharactersView.vue'
 import FullScreen from './FullScreen.vue'
 import InkDefs from './InkDefs.vue'
 import InfoCard from './InfoCard.vue'
 import { cards, plainText, selectCard, selectCards, selectCounts } from './cards'
-import { communityLogo, loadCharacters, scripts } from './official'
+import { communityLogo } from './official'
 
 const tab = ref('Cards')
 const card = ref(null)
-const character = ref(null)
-
-const script = ref(scripts[0])
-const characters = ref(null)
-const failed = ref(false)
-
-async function load() {
-  failed.value = false
-  try {
-    characters.value = await loadCharacters()
-  } catch {
-    failed.value = true
-  }
-}
-load()
 </script>
 
 <template>
@@ -33,7 +19,7 @@ load()
     </button>
   </nav>
 
-  <main v-if="tab === 'Cards'">
+  <main v-show="tab === 'Cards'">
     <h1>Cards</h1>
     <section v-for="noun in selectCards" :key="noun">
       <h2>Select {{ noun }}s</h2>
@@ -56,29 +42,8 @@ load()
     </div>
   </main>
 
-  <main v-else>
-    <div class="scripts">
-      <button v-for="s in scripts" :key="s.id" :aria-pressed="script.id === s.id" @click="script = s">
-        <img :src="s.logo" :alt="s.name" />
-      </button>
-    </div>
-    <h1>{{ script.name }}</h1>
-
-    <p v-if="failed">
-      Could not load the characters. Check your connection.
-      <button @click="load">Try again</button>
-    </p>
-    <p v-else-if="!characters">Loading characters…</p>
-    <section v-for="team in characters?.[script.id]" :key="team.id" :class="team.id">
-      <h2>{{ team.plural }}</h2>
-      <div class="tokens">
-        <button v-for="c in team.characters" :key="c.id" @click="character = c">
-          <img :src="c.art" alt="" loading="lazy" />
-          <span>{{ c.name }}</span>
-        </button>
-      </div>
-    </section>
-  </main>
+  <!-- Stays mounted, so characters load at the start and survive a lost connection -->
+  <div v-show="tab === 'Characters'"><CharactersView /></div>
 
   <footer>
     <img :src="communityLogo" alt="Community Created Content" loading="lazy" />
@@ -90,12 +55,5 @@ load()
 
   <FullScreen v-if="card" @close="card = null">
     <InfoCard :card="card" />
-  </FullScreen>
-
-  <FullScreen v-if="character" :class="character.team.id" @close="character = null">
-    <img :src="character.art" alt="" />
-    <h2>{{ character.team.name }}</h2>
-    <h1><small>You are the</small> {{ character.name }}</h1>
-    <p>{{ character.ability }}</p>
   </FullScreen>
 </template>
