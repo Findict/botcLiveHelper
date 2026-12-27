@@ -167,7 +167,9 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 main .logo { display: block; max-width: 100%; height: 110px; margin: 20px auto 0; object-fit: contain; }
 .author { margin: 0; opacity: 0.8; }
-.remove { width: 100%; margin-top: 32px; background: none; }
+.title { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 20px; }
+.title h1 { margin: 0; }
+.delete { flex: none; min-height: 44px; border-color: #ffa9a0; background: none; color: #ffa9a0; }
 
 .tokens {
   display: grid;
@@ -175,12 +177,18 @@ main .logo { display: block; max-width: 100%; height: 110px; margin: 20px auto 0
   gap: 10px;
 }
 .tokens button {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   align-items: center;
   padding: 4px 4px 10px;
   font-size: 0.85rem;
   line-height: 1.2;
+}
+.tokens .character-name {
+  max-width: 100%;
+  font-size: min(0.85rem, 100cqi / (var(--longest) * 0.66));
+  overflow-wrap: anywhere;
 }
 .tokens img { width: 100%; max-width: 110px; aspect-ratio: 1; object-fit: contain; }
 
@@ -208,3 +216,10 @@ dialog h2 { margin: 0 0 8px; }
 dialog p { margin: 0 auto; max-width: 32em; font-size: 1.3rem; }
 dialog .close { margin-top: 8px; border-color: transparent; background: none; font-size: 0.9rem; opacity: 0.75; }
 dialog .close:focus-visible { outline: none; }
+dialog .character-name { font-size: min(1em, min(100vw - 48px, 900px) / (var(--longest) * 0.68)); }
+dialog.long p { font-size: 1.05rem; }
+dialog.long img { width: min(60vw, 24vh); }
+@media (max-height: 640px) {
+  dialog p, dialog.long p { font-size: 1.05rem; }
+  dialog .content > img, dialog.long img { width: min(60vw, 24vh); }
+}
