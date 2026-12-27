@@ -1,7 +1,9 @@
 <script setup>
 import { ref } from 'vue'
 import FullScreen from './FullScreen.vue'
-import { cards, selectCards, selectCounts, selectText } from './cards'
+import InkDefs from './InkDefs.vue'
+import InfoCard from './InfoCard.vue'
+import { cards, plainText, selectCard, selectCards, selectCounts } from './cards'
 import { communityLogo, loadCharacters, scripts } from './official'
 
 const tab = ref('Cards')
@@ -24,6 +26,7 @@ load()
 </script>
 
 <template>
+  <InkDefs />
   <nav>
     <button v-for="name in ['Cards', 'Characters']" :key="name" :aria-pressed="tab === name" @click="tab = name">
       {{ name }}
@@ -38,18 +41,17 @@ load()
         <button
           v-for="n in selectCounts"
           :key="n"
-          :aria-label="selectText(n, noun)"
-          @click="card = { text: selectText(n, noun) }"
+          :aria-label="plainText(selectCard(n, noun))"
+          @click="card = selectCard(n, noun)"
         >
           {{ n }}
         </button>
       </div>
     </section>
     <h2>Messages</h2>
-    <div class="grid">
-      <button v-for="c in cards" :key="c.text" class="message" @click="card = c">
-        <img v-if="c.art" :src="c.art" alt="" />
-        <span>{{ c.text }}</span>
+    <div class="deck">
+      <button v-for="c in cards" :key="c.text" @click="card = c">
+        <InfoCard :card="c" />
       </button>
     </div>
   </main>
@@ -87,8 +89,7 @@ load()
   </footer>
 
   <FullScreen v-if="card" @close="card = null">
-    <img v-if="card.art" :src="card.art" alt="" />
-    <p class="card-text">{{ card.text }}</p>
+    <InfoCard :card="card" />
   </FullScreen>
 
   <FullScreen v-if="character" :class="character.team.id" @close="character = null">

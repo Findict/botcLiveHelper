@@ -26,7 +26,7 @@ body {
 .minion { --accent: #f09a6c; }
 .demon { --accent: #f2747a; }
 
-h1, h2, .card-text { font-family: Georgia, serif; }
+h1, h2 { font-family: Georgia, serif; }
 h1 { margin: 20px 0 0; font-size: 1.7rem; }
 h2 { margin: 24px 0 10px; font-size: 1.1rem; color: var(--accent); }
 
@@ -60,19 +60,58 @@ nav button[aria-pressed='true'] {
   font-weight: 600;
 }
 
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
-}
 .counts {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 8px;
 }
 
-.message { display: flex; align-items: center; gap: 8px; text-align: left; }
-.message img { width: 48px; height: 48px; margin: -4px 0 -4px -6px; object-fit: contain; }
+/* Info cards: sizes are in cqw so the same card works small and full screen */
+.deck {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 14px;
+}
+.deck button { padding: 0; border: 0; border-radius: 8px; background: none; }
+.deck button:active { transform: scale(0.97); }
+
+.info-card {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 8;
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 8px;
+  color: #fbf1dc;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='480' viewBox='0 0 300 480' preserveAspectRatio='none'%3E%3Cfilter id='n' x='0' y='0' width='1' height='1'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.018 .03' numOctaves='5'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .95 0 0 0 0 .85 1.6 0 0 0 -.62'/%3E%3C/filter%3E%3Crect width='300' height='480' filter='url(%23n)' opacity='.3'/%3E%3C/svg%3E") center / 100% 100%,
+    radial-gradient(ellipse at 50% 38%, var(--light), var(--mid) 60%, var(--dark));
+  box-shadow: inset 0 0 6cqw rgb(0 0 0 / 0.35), 0 3px 10px rgb(0 0 0 / 0.5);
+}
+.info-card.orange { --light: #c98543; --mid: #a65f28; --dark: #6f3814; }
+.info-card.purple { --light: #93709f; --mid: #6f4b80; --dark: #432a52; }
+.info-card.blue { --light: #4f8db4; --mid: #2f668f; --dark: #1a3d5e; }
+.info-card.red { --light: #a84640; --mid: #842b2b; --dark: #521518; }
+
+.info-card svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.info-card .frame { stroke: #ecd09a; stroke-width: 0.7; opacity: 0.75; }
+.info-card .paper { fill: #f7ecd8; }
+.info-card .edge { stroke: #f7ecd8; stroke-width: 1.8; paint-order: stroke; }
+.info-card .words {
+  position: absolute;
+  inset: 50% 9cqw 10cqw;
+  display: block;
+  align-content: center;
+  font: 500 10cqw/1.15 Cinzel, Georgia, serif;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: pre;
+  text-shadow: 0 0.4cqw 1.2cqw rgb(0 0 0 / 0.7);
+}
+.info-card strong { font-size: 12cqw; font-weight: 700; }
+.info-card .number { font-size: 24cqw; line-height: 1; }
+dialog .info-card { width: min(100vw - 48px, (100dvh - 120px) * 0.625); border-radius: 16px; }
 
 .scripts {
   display: grid;
@@ -120,6 +159,5 @@ dialog h1 small { display: block; font-size: 1.2rem; font-weight: normal; }
 dialog h1 { margin: 0 0 14px; font-size: clamp(1.8rem, 10vw, 5rem); line-height: 1.1; }
 dialog h2 { margin: 0 0 8px; }
 dialog p { margin: 0 auto; max-width: 32em; font-size: 1.3rem; }
-dialog .card-text { font-size: clamp(2.4rem, 14vw, 8rem); line-height: 1.1; text-wrap: balance; }
 dialog .close { margin-top: 8px; border-color: transparent; background: none; font-size: 0.9rem; opacity: 0.75; }
 dialog .close:focus-visible { outline: none; }

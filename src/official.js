@@ -15,7 +15,6 @@ export const teams = [
   { id: 'demon', name: 'Demon', plural: 'Demons', alignment: 'e' },
 ]
 
-export const genericArt = (name) => `${base}/characters/generic/${name}.webp`
 export const communityLogo = `${base}/community/ccc-parchment.png`
 
 // Resolves to { tb: [{ ...team, characters }], bmr: [...], snv: [...] }
