@@ -1,3 +1,5 @@
+import { bagRule } from './bag.js'
+
 // Art and ability text come straight from the assets The Pandemonium Institute
 // hosts for community tools: https://release.botc.app/resources
 const base = 'https://release.botc.app/resources'
@@ -34,7 +36,7 @@ async function loadData(name) {
 }
 
 // `roles` has every official character:
-// [{ id, name, ability, edition, team, art, firstNightReminder, otherNightReminder }]
+// [{ id, name, ability, edition, team, art, bag, firstNightReminder, otherNightReminder }]
 // `nightSheet` has the order they wake in: { firstNight: [id], otherNight: [id] }
 export async function loadOfficial() {
   const [data, nightSheet] = await Promise.all([loadData('roles'), loadData('nightsheet')])
@@ -43,7 +45,7 @@ export async function loadOfficial() {
     if (!team) return []
     const { id, name, ability, edition, firstNightReminder, otherNightReminder } = role
     const art = `${base}/characters/${edition}/${id}${team.art}.webp`
-    return [{ id, name, ability, edition, team, art, firstNightReminder, otherNightReminder }]
+    return [{ id, name, ability, edition, team, art, bag: bagRule(role.special), firstNightReminder, otherNightReminder }]
   })
   return { roles, nightSheet }
 }

@@ -15,6 +15,8 @@ export const selectedId = ref(read('selectedScript', 'tb'))
 // the list leaves them out. Kept so that a reload mid-game does not lose them.
 export const hiddenSteps = ref(read('hiddenSteps', {}))
 export const compactNight = ref(read('compactNight', false))
+// What the Storyteller put in the bag, as { script ID: { players, counts } }
+export const bags = ref(read('bags', {}))
 // True when the browser refused to store the scripts, for example when full
 export const saveFailed = ref(false)
 
@@ -30,3 +32,4 @@ watch(savedScripts, (scripts) => (saveFailed.value = !store('scripts', scripts))
 watch(selectedId, (id) => store('selectedScript', id))
 watch(hiddenSteps, (steps) => store('hiddenSteps', steps))
 watch(compactNight, (compact) => store('compactNight', compact))
+watch(bags, (value) => store('bags', value))

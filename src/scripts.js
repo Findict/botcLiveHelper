@@ -1,3 +1,4 @@
+import { bagRule } from './bag.js'
 import { genericArt, teams } from './official.js'
 
 // Reads the official script format, including homebrew characters:
@@ -20,6 +21,7 @@ const nights = ['firstNight', 'otherNight']
 // empty unless the script has its own order. An entry is { id } for an official
 // character. Homebrew also has { name, team, ability, image }, and for each night
 // it wakes on a position and a reminder, such as firstNight and firstNightReminder.
+// `bag` is its rule from bag.js, if any.
 export function parseScript(json, fallbackName = 'Custom script') {
   let data
   try {
@@ -40,6 +42,7 @@ export function parseScript(json, fallbackName = 'Custom script') {
         entry.ability = text(item.ability)
         entry.team = text(item.team).toLowerCase()
         entry.image = imageUrl(item.image)
+        entry.bag = bagRule(item.special)
         for (const night of nights) {
           if (Number.isFinite(item[night])) entry[night] = item[night]
           entry[`${night}Reminder`] = text(item[`${night}Reminder`])
@@ -139,6 +142,7 @@ export function resolveScript(script, { roles, nightSheet }) {
         team,
         art: entry.image || official?.art || genericArt(team),
         ownArt: Boolean(entry.image),
+        bag: entry.bag ?? official?.bag,
         firstNightReminder: entry.firstNightReminder || official?.firstNightReminder,
         otherNightReminder: entry.otherNightReminder || official?.otherNightReminder,
       }
