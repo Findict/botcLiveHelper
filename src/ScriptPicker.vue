@@ -1,13 +1,12 @@
 <script setup>
 import { computed, nextTick, ref } from 'vue'
 import ScriptImport from './ScriptImport.vue'
-import { script, sheet } from './currentScript'
+import { customScript, script, sheet } from './currentScript'
 import { officialScripts } from './official'
-import { bags, draft, hiddenSteps, savedScripts, selectedId } from './savedScripts'
-import { scriptJson } from './scripts'
+import { bags, draft, hiddenSteps, savedScripts, saveScript, selectedId } from './savedScripts'
 
 const props = defineProps({ editing: Boolean })
-const emit = defineEmits(['done', 'edit'])
+const emit = defineEmits(['done', 'edit', 'share', 'join'])
 // The script on screen, which is missing here when it is a new one
 const shownId = computed(() => (props.editing ? draft.value?.id : script.value.id))
 const adding = ref(false)
@@ -18,9 +17,7 @@ function choose(id) {
 }
 
 function add(parsed) {
-  const id = `custom-${Date.now()}`
-  savedScripts.value = [...savedScripts.value, { id, ...parsed }]
-  selectedId.value = id
+  saveScript({ id: `custom-${Date.now()}`, ...parsed })
   adding.value = false
   emit('done')
 }
@@ -40,16 +37,7 @@ async function edit(changes) {
 
 function editCurrent() {
   if (!script.value.edition) return edit({ firstNight: undefined, otherNight: undefined, ...script.value })
-  const characters = sheet.value.teams.flatMap((team) => team.characters)
-  edit({ name: `${script.value.name} copy`, entries: characters.map(({ id }) => ({ id })) })
-}
-
-function download() {
-  const link = document.createElement('a')
-  link.href = URL.createObjectURL(new Blob([scriptJson(script.value)], { type: 'application/json' }))
-  link.download = `${script.value.name}.json`
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(link.href), 60_000)
+  edit({ ...customScript(), name: `${script.value.name} copy` })
 }
 
 function remove() {
@@ -80,15 +68,14 @@ function remove() {
     <div v-else class="custom-scripts">
       <button class="add" @click="edit({})">+ Create a script</button>
       <button class="add" @click="adding = true">+ Import a script</button>
+      <button class="add" @click="emit('join')">Enter a code</button>
     </div>
 
     <h2 v-if="!editing">{{ script.name }}</h2>
     <div v-if="!editing" class="script-tools">
       <button :disabled="!sheet" @click="editCurrent">{{ script.edition ? 'Edit a copy' : 'Edit' }}</button>
-      <template v-if="!script.edition">
-        <button @click="download">Save as file</button>
-        <button class="delete" @click="remove">Delete</button>
-      </template>
+      <button @click="emit('share')">Share</button>
+      <button v-if="!script.edition" class="delete" @click="remove">Delete</button>
     </div>
   </div>
 </template>

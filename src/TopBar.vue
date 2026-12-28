@@ -9,7 +9,7 @@ const props = defineProps({
   page: { type: String, required: true },
   editing: Boolean, // the script editor is on screen
 })
-const emit = defineEmits(['go', 'chosen', 'edit'])
+const emit = defineEmits(['go', 'chosen', 'edit', 'share', 'join'])
 
 const title = computed(() => (props.editing ? draft.value?.name.trim() || 'New script' : script.value.name))
 
@@ -37,7 +37,15 @@ function close(...event) {
       </button>
     </div>
     <!-- Only hidden, so that a half-pasted script survives closing the panel -->
-    <div v-show="open === 'scripts'" class="panel"><ScriptPicker :editing="editing" @done="close('chosen')" @edit="close('edit')" /></div>
+    <div v-show="open === 'scripts'" class="panel">
+      <ScriptPicker
+        :editing="editing"
+        @done="close('chosen')"
+        @edit="close('edit')"
+        @share="close('share')"
+        @join="close('join')"
+      />
+    </div>
     <nav v-show="open === 'menu'" class="panel">
       <button v-for="name in pages" :key="name" :aria-current="page === name ? 'page' : null" @click="close('go', name)">
         {{ name }}

@@ -2,7 +2,7 @@
 import { computed, nextTick, ref } from 'vue'
 import { official } from './currentScript'
 import { teams, useGenericArt } from './official'
-import { draft, savedScripts, selectedId } from './savedScripts'
+import { draft, savedScripts, saveScript } from './savedScripts'
 import { entryKey, normaliseId, resolveScript } from './scripts'
 
 const emit = defineEmits(['done'])
@@ -77,11 +77,7 @@ function save() {
   script.name = script.name.trim() || 'My script'
   script.author = script.author.trim()
   script.id ??= `custom-${Date.now()}`
-  const others = savedScripts.value
-  savedScripts.value = others.some((s) => s.id === script.id)
-    ? others.map((s) => (s.id === script.id ? script : s))
-    : [...others, script]
-  selectedId.value = script.id
+  saveScript(script)
   close()
 }
 

@@ -348,8 +348,31 @@ dialog {
 dialog[open] { display: flex; flex-direction: column; align-items: center; }
 dialog .content { margin: auto; }
 
+/* Sharing a script */
+dialog.sheet { cursor: auto; }
+.sheet > * { width: 100%; max-width: 440px; margin: auto; }
+.sheet h2 { margin: 0 0 12px; font-size: 1.5rem; overflow-wrap: anywhere; }
+.sheet p { margin: 0 0 12px; font-size: 1rem; }
+.sheet .code {
+  display: block;
+  width: 100%;
+  margin: 20px 0;
+  padding: 16px 0 16px 0.25em; /* evens out the space after the last letter */
+  border: 1px solid color-mix(in srgb, var(--accent) 65%, transparent);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--accent);
+  font: bold 3.4rem/1 ui-monospace, Consolas, monospace;
+  letter-spacing: 0.25em;
+  text-align: center;
+}
+.sheet .waiting { font: 1rem/3.4rem system-ui, sans-serif; letter-spacing: normal; }
+.sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 24px; }
+.sheet .ready { background: var(--accent); color: var(--bg); font-weight: 600; }
+.offer-logo { width: 100%; max-height: 140px; object-fit: contain; padding: 12px; border-radius: 10px; background: #e9dfc8; }
+
 /* Character screens: a leather card in the team's colour, with a frame that fits any height */
-dialog.character { padding: 12px; }
+dialog.character { padding: 12px; touch-action: pan-y pinch-zoom; user-select: none; -webkit-user-select: none; }
 dialog.character .content {
   position: relative;
   container-type: inline-size;

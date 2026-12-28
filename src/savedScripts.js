@@ -22,6 +22,15 @@ export const draft = ref(read('draft', null))
 // True when the browser refused to store the scripts, for example when full
 export const saveFailed = ref(false)
 
+// Adds a script, or replaces the one with its ID, and shows it
+export function saveScript(script) {
+  const others = savedScripts.value
+  savedScripts.value = others.some((s) => s.id === script.id)
+    ? others.map((s) => (s.id === script.id ? script : s))
+    : [...others, script]
+  selectedId.value = script.id
+}
+
 const store = (key, value) => {
   try {
     localStorage.setItem(key, JSON.stringify(value))

@@ -1,14 +1,16 @@
 <script setup>
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { stepsNotInPlay } from './bag'
 import BagBuilder from './BagBuilder.vue'
 import CharacterCard from './CharacterCard.vue'
 import CharactersView from './CharactersView.vue'
 import FullScreen from './FullScreen.vue'
 import InfoCard from './InfoCard.vue'
+import JoinScript from './JoinScript.vue'
 import NightOrder from './NightOrder.vue'
 import { compactNight, draft, hiddenSteps, saveFailed } from './savedScripts'
 import ScriptEditor from './ScriptEditor.vue'
+import ShareScript from './ShareScript.vue'
 import TopBar from './TopBar.vue'
 import { cards, plainText, selectCard, selectCards, selectCounts } from './cards'
 import { failed, load, script, sheet } from './currentScript'
@@ -19,7 +21,16 @@ const editor = 'Script editor'
 const pages = computed(() => ['Characters', 'Bag', 'Night order', 'Cards', ...(draft.value ? [editor] : [])])
 const page = ref('Characters')
 const card = ref(null)
-const character = ref(null)
+// 'share' or 'join' while that dialog is open
+const sharing = ref(null)
+const character = shallowRef(null)
+// Swiping is only for reading the script. On the night order it could show a player
+// who else is in play.
+const deck = shallowRef([])
+function show(c, characters = []) {
+  deck.value = characters
+  character.value = c
+}
 
 load()
 
@@ -47,6 +58,12 @@ function leaveEditor() {
   if (page.value === editor) go('Characters')
 }
 
+function showAccepted() {
+  sharing.value = null
+  delete places.Characters
+  go('Characters')
+}
+
 // Leaves only the characters in the bag on the night order, and shows it
 function useBag(players, picks) {
   const steps = stepsNotInPlay(players, picks, sheet.value.nights)
@@ -58,7 +75,16 @@ function useBag(players, picks) {
 </script>
 
 <template>
-  <TopBar :pages="pages" :page="page" :editing="page === editor" @go="go" @edit="openEditor" @chosen="leaveEditor" />
+  <TopBar
+    :pages="pages"
+    :page="page"
+    :editing="page === editor"
+    @go="go"
+    @edit="openEditor"
+    @chosen="leaveEditor"
+    @share="sharing = 'share'"
+    @join="sharing = 'join'"
+  />
   <p v-if="saveFailed" class="error" role="alert">
     This browser could not save your scripts. They will be gone when you close the page.
   </p>
@@ -99,14 +125,14 @@ function useBag(players, picks) {
     <p v-else-if="!sheet">Loading characters…</p>
     <template v-else>
       <p v-if="sheet.unknown.length && page !== editor" class="error">Not recognised, so not shown: {{ sheet.unknown.join(', ') }}</p>
-      <CharactersView v-show="page === 'Characters'" :teams="sheet.teams" @open="character = $event" />
+      <CharactersView v-show="page === 'Characters'" :teams="sheet.teams" @open="show($event, sheet.teams.flatMap((team) => team.characters))" />
       <BagBuilder v-show="page === 'Bag'" :script-id="script.id" :teams="sheet.teams" @confirm="useBag" />
       <NightOrder
         v-show="page === 'Night order'"
         :script-id="script.id"
         :nights="sheet.nights"
         :outdated="sheet.outdated"
-        @open="character = $event"
+        @open="show"
       />
       <ScriptEditor v-if="draft" v-show="page === editor" @done="leaveEditor" />
     </template>
@@ -123,5 +149,7 @@ function useBag(players, picks) {
   <FullScreen v-if="card" @close="card = null">
     <InfoCard :card="card" sync />
   </FullScreen>
-  <CharacterCard v-if="character" :character="character" @close="character = null" />
+  <ShareScript v-if="sharing === 'share'" @close="sharing = null" />
+  <JoinScript v-if="sharing === 'join'" @accept="showAccepted" @close="sharing = null" />
+  <CharacterCard v-if="character" v-model:character="character" :deck="deck" @close="character = null" />
 </template>
