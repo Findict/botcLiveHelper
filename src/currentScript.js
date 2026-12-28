@@ -3,7 +3,7 @@ import { loadOfficial, officialScripts } from './official'
 import { savedScripts, selectedId } from './savedScripts'
 import { resolveScript } from './scripts'
 
-const official = ref(null)
+export const official = ref(null)
 export const failed = ref(false)
 
 export async function load() {

@@ -23,7 +23,7 @@ async function addFile(event) {
 
 <template>
   <form class="import" @submit.prevent="add(json)">
-    <h2>Add a script</h2>
+    <h2>Import a script</h2>
     <p>Use the JSON from the official script tool. Homebrew characters in it work too.</p>
     <label class="file">
       Choose a JSON file
@@ -36,7 +36,7 @@ async function addFile(event) {
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <div class="actions">
       <button type="button" @click="emit('cancel')">Cancel</button>
-      <button type="submit" :disabled="!json.trim()">Add script</button>
+      <button type="submit" :disabled="!json.trim()">Import</button>
     </div>
   </form>
 </template>

@@ -1,18 +1,25 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { script } from './currentScript'
+import { draft } from './savedScripts'
 import ScriptPicker from './ScriptPicker.vue'
 
-defineProps({ pages: { type: Array, required: true }, page: { type: String, required: true } })
-const emit = defineEmits(['go'])
+const props = defineProps({
+  pages: { type: Array, required: true },
+  page: { type: String, required: true },
+  editing: Boolean, // the script editor is on screen
+})
+const emit = defineEmits(['go', 'chosen', 'edit'])
+
+const title = computed(() => (props.editing ? draft.value?.name.trim() || 'New script' : script.value.name))
 
 // The panel that is open: 'scripts', 'menu' or none
 const open = ref(null)
 const toggle = (panel) => (open.value = open.value === panel ? null : panel)
 
-function go(page) {
+function close(...event) {
   open.value = null
-  emit('go', page)
+  emit(...event)
 }
 </script>
 
@@ -21,7 +28,7 @@ function go(page) {
   <header @keydown.esc="open = null">
     <div class="bar">
       <button class="current-script" :aria-expanded="open === 'scripts'" @click="toggle('scripts')">
-        <span>{{ script.name }}</span>
+        <span>{{ title }}</span>
         <svg viewBox="0 0 24 24" aria-label="Change script" role="img"><path d="M6 9l6 6 6-6" /></svg>
       </button>
       <button class="menu" :aria-label="`Menu, now on ${page}`" :aria-expanded="open === 'menu'" @click="toggle('menu')">
@@ -30,9 +37,9 @@ function go(page) {
       </button>
     </div>
     <!-- Only hidden, so that a half-pasted script survives closing the panel -->
-    <div v-show="open === 'scripts'" class="panel"><ScriptPicker @done="open = null" /></div>
+    <div v-show="open === 'scripts'" class="panel"><ScriptPicker :editing="editing" @done="close('chosen')" @edit="close('edit')" /></div>
     <nav v-show="open === 'menu'" class="panel">
-      <button v-for="name in pages" :key="name" :aria-current="page === name ? 'page' : null" @click="go(name)">
+      <button v-for="name in pages" :key="name" :aria-current="page === name ? 'page' : null" @click="close('go', name)">
         {{ name }}
       </button>
     </nav>

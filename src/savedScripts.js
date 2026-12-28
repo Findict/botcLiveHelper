@@ -17,6 +17,8 @@ export const hiddenSteps = ref(read('hiddenSteps', {}))
 export const compactNight = ref(read('compactNight', false))
 // What the Storyteller put in the bag, as { script ID: { players, counts } }
 export const bags = ref(read('bags', {}))
+// The script in the editor until it is saved, or null. `id` is missing for a new one.
+export const draft = ref(read('draft', null))
 // True when the browser refused to store the scripts, for example when full
 export const saveFailed = ref(false)
 
@@ -33,3 +35,4 @@ watch(selectedId, (id) => store('selectedScript', id))
 watch(hiddenSteps, (steps) => store('hiddenSteps', steps))
 watch(compactNight, (compact) => store('compactNight', compact))
 watch(bags, (value) => store('bags', value))
+watch(draft, (value) => store('draft', value))

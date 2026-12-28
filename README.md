@@ -6,7 +6,7 @@ A small Vue app for running Blood on the Clocktower in person.
 - **Characters**: press any character on the chosen script to show its player their ability.
 - **Bag**: pick the characters in play. It counts them against the setup rules, and confirming leaves only those characters on the night order.
 - **Night order**: who wakes when on the first night and the other nights, with the official Storyteller reminders. Hide characters that are not in play to shorten the list, and press one to see its card.
-- **Custom scripts**: add a script from its official JSON, as a file or pasted text. Homebrew characters in the JSON work too. Scripts are kept in the browser on that device.
+- **Custom scripts**: create a script in the app, edit a copy of an official one, or import the official JSON as a file or pasted text. Homebrew characters in the JSON work too, and can then be used in other scripts. Scripts are kept in the browser on that device. Save one as a file to move it to another device or tool.
 
 ## Run
 

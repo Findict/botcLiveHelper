@@ -61,7 +61,7 @@ function clear() {
       </div>
     </section>
 
-    <div class="bag-bar">
+    <div class="bottom-bar">
       <ul v-if="check.notes.length" class="bag-notes">
         <li v-for="note in check.notes" :key="note.name"><strong>{{ note.name }}:</strong> {{ note.text }}</li>
       </ul>

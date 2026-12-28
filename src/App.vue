@@ -1,5 +1,5 @@
 <script setup>
-import { nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { stepsNotInPlay } from './bag'
 import BagBuilder from './BagBuilder.vue'
 import CharacterCard from './CharacterCard.vue'
@@ -7,14 +7,17 @@ import CharactersView from './CharactersView.vue'
 import FullScreen from './FullScreen.vue'
 import InfoCard from './InfoCard.vue'
 import NightOrder from './NightOrder.vue'
-import { compactNight, hiddenSteps } from './savedScripts'
+import { compactNight, draft, hiddenSteps, saveFailed } from './savedScripts'
+import ScriptEditor from './ScriptEditor.vue'
 import TopBar from './TopBar.vue'
 import { cards, plainText, selectCard, selectCards, selectCounts } from './cards'
 import { failed, load, script, sheet } from './currentScript'
 import { communityLogo } from './official'
 
-const pages = ['Characters', 'Bag', 'Night order', 'Cards']
-const page = ref(pages[0])
+// The editor is only a page while a script is open in it
+const editor = 'Script editor'
+const pages = computed(() => ['Characters', 'Bag', 'Night order', 'Cards', ...(draft.value ? [editor] : [])])
+const page = ref('Characters')
 const card = ref(null)
 const character = ref(null)
 
@@ -36,6 +39,14 @@ watch(
   },
 )
 
+function openEditor() {
+  delete places[editor]
+  go(editor)
+}
+function leaveEditor() {
+  if (page.value === editor) go('Characters')
+}
+
 // Leaves only the characters in the bag on the night order, and shows it
 function useBag(players, picks) {
   const steps = stepsNotInPlay(players, picks, sheet.value.nights)
@@ -47,7 +58,10 @@ function useBag(players, picks) {
 </script>
 
 <template>
-  <TopBar :pages="pages" :page="page" @go="go" />
+  <TopBar :pages="pages" :page="page" :editing="page === editor" @go="go" @edit="openEditor" @chosen="leaveEditor" />
+  <p v-if="saveFailed" class="error" role="alert">
+    This browser could not save your scripts. They will be gone when you close the page.
+  </p>
 
   <main v-show="page === 'Cards'">
     <section v-for="noun in selectCards" :key="noun">
@@ -84,7 +98,7 @@ function useBag(players, picks) {
     </p>
     <p v-else-if="!sheet">Loading characters…</p>
     <template v-else>
-      <p v-if="sheet.unknown.length" class="error">Not recognised, so not shown: {{ sheet.unknown.join(', ') }}</p>
+      <p v-if="sheet.unknown.length && page !== editor" class="error">Not recognised, so not shown: {{ sheet.unknown.join(', ') }}</p>
       <CharactersView v-show="page === 'Characters'" :teams="sheet.teams" @open="character = $event" />
       <BagBuilder v-show="page === 'Bag'" :script-id="script.id" :teams="sheet.teams" @confirm="useBag" />
       <NightOrder
@@ -94,6 +108,7 @@ function useBag(players, picks) {
         :outdated="sheet.outdated"
         @open="character = $event"
       />
+      <ScriptEditor v-if="draft" v-show="page === editor" @done="leaveEditor" />
     </template>
   </main>
 
